@@ -1,0 +1,70 @@
+name: Tradução PT-BR (sincroniza com o original)
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'   # toda segunda-feira, 03:17 (horário de Brasília)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'i18n/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: translate-pt
+  cancel-in-progress: false
+
+jobs:
+  build-pt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Baixar kejilion.sh original
+        run: |
+          curl -fsSL --retry 3 -o /tmp/kejilion-upstream.sh \
+            https://raw.githubusercontent.com/kejilion/sh/main/kejilion.sh
+          head -1 /tmp/kejilion-upstream.sh | grep -q '^#!/bin/bash'
+
+      - name: Gerar pt/kejilion.sh
+        run: python3 i18n/build_pt.py /tmp/kejilion-upstream.sh pt/kejilion.sh
+
+      - name: Verificar sintaxe
+        run: bash -n pt/kejilion.sh
+
+      - name: Resumo
+        if: always()
+        run: |
+          missing=$(grep -vc '^#' i18n/missing.tsv || true)
+          version=$(grep -m1 -o 'sh_v="[0-9.]*"' pt/kejilion.sh | cut -d'"' -f2)
+          {
+            echo "## Tradução PT-BR"
+            echo "- Versão do script: v${version}"
+            echo "- Textos sem tradução: ${missing}"
+            if [ "${missing:-0}" -gt 0 ]; then
+              echo ""
+              echo "Textos novos (adicione em \`i18n/pt-BR.tsv\`):"
+              echo '```'
+              grep -v '^#' i18n/missing.tsv | head -100
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit
+        run: |
+          git add pt/kejilion.sh i18n/missing.tsv
+          if git diff --staged --quiet; then
+            echo "Sem mudanças."
+            exit 0
+          fi
+          version=$(grep -m1 -o 'sh_v="[0-9.]*"' pt/kejilion.sh | cut -d'"' -f2)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "pt: atualiza tradução para v${version}"
+          git push

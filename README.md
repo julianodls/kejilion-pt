@@ -1,3 +1,5 @@
+> 🇧🇷 **Versão em português (PT-BR):** veja [README.pt-BR.md](README.pt-BR.md). Fork traduzido de [kejilion/sh](https://github.com/kejilion/sh).
+
 <p align="center">
   <img src="https://kejilion.sh/kejilionsh_logo.webp?v=2" alt="KEJILION.SH 科技lion一键脚本工具" width="620">
 </p>
