@@ -1,1 +1,15 @@
 # Textos sem tradução (preencha em pt-BR.tsv): original<TAB>ocorrências
+SSH 端口修改失败，请保持当前连接并检查服务状态。	1
+config.bak 和服务状态。	1
+new_port 已被占用，未修改 SSH 配置。	1
+virt_type:-未知	1
+主机虚拟化类型:	1
+当前配置的 SSH 端口号是:	1
+检查 SSH 监听需要 ss（iproute2）。	1
+检测到旧版套接字缓冲区设置，请在优化完成后重启系统以恢复系统默认值。	1
+物理机	1
+请保留当前连接，确认安全组和防火墙放行后，用新会话测试登录。	1
+错误: SSH 恢复失败，请保持当前会话并检查	1
+错误: SSH 新端口未进入监听状态，正在恢复原配置。	1
+错误: SSH 配置恢复失败，请检查	1
+错误: TCP 端口	1
